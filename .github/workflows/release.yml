@@ -10,6 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
+      contents: read   # checkout needs this for a private repo (a permissions block defaults the rest to none)
       id-token: write  # OIDC for PyPI Trusted Publishing — no API token needed
     steps:
       - uses: actions/checkout@v4
