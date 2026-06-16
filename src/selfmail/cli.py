@@ -1,110 +1,112 @@
-# ABOUTME: Argument parsing and command dispatch for the selfmail CLI.
-# ABOUTME: Default command sends; subcommands are init, mcp, and doctor.
+# ABOUTME: Typer-based CLI — `selfmail [body]` sends by default; init/mcp/doctor subcommands.
+# ABOUTME: Bare `selfmail` shows help; a bare first arg is treated as the send body.
 
 from __future__ import annotations
 
-import argparse
 import sys
 from pathlib import Path
+from typing import Annotated
+
+import typer
+from typer.main import get_command
 
 from selfmail import __version__, config
 from selfmail.backends import get_backend
 from selfmail.core import send_email
 from selfmail.errors import SelfmailError
 
-_SUBCOMMANDS = {"init", "mcp", "doctor"}
+app = typer.Typer(
+    add_completion=False,
+    no_args_is_help=True,
+    help='Email yourself from any shell or agent. Shorthand: `selfmail "your message"`.',
+)
+
+_COMMANDS = {"send", "init", "mcp", "doctor"}
 
 
-def main(argv: list[str] | None = None) -> int:
-    argv = sys.argv[1:] if argv is None else argv
-    if "--version" in argv:
-        print(f"selfmail {__version__}")
-        return 0
-    try:
-        if argv and argv[0] in _SUBCOMMANDS:
-            return _dispatch(argv[0], argv[1:])
-        return _send(argv)
-    except SelfmailError as exc:
-        print(f"selfmail: {exc}", file=sys.stderr)
-        return exc.exit_code
-
-
-def _dispatch(command: str, rest: list[str]) -> int:
-    if command == "init":
-        from selfmail.init_flow import run_init
-
-        p = argparse.ArgumentParser(prog="selfmail init")
-        p.add_argument("--force", action="store_true", help="reconfigure even if already set up")
-        p.add_argument("--domain", action="store_true", help="also show domain-verification steps")
-        args = p.parse_args(rest)
-        return run_init(force=args.force, domain=args.domain)
-    if command == "mcp":
-        from selfmail.mcp_server import run_mcp
-
-        return run_mcp()
-    if command == "doctor":
-        return _doctor()
-    raise AssertionError(command)  # unreachable
-
-
-def _send(argv: list[str]) -> int:
-    p = argparse.ArgumentParser(
-        prog="selfmail",
-        description="Email yourself from any shell.",
-        epilog=(
-            "commands:\n"
-            "  selfmail [body]     send an email (this is the default)\n"
-            "  selfmail init       configure: paste a Resend key, get a test email\n"
-            "  selfmail doctor     check configuration without sending\n"
-            "  selfmail mcp        run an MCP server exposing a send_email tool\n"
-            "  selfmail --version  print the version\n\n"
-            "Run `selfmail <command> --help` for a command's options."
-        ),
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-    )
-    p.add_argument("body", nargs="?", help="message body (or pipe it via stdin)")
-    p.add_argument("-s", "--subject", help="subject line (default: a timestamp)")
-    p.add_argument(
-        "-a",
-        "--attach",
-        action="append",
-        type=Path,
-        default=[],
-        metavar="FILE",
-        help="attach a file (repeatable)",
-    )
-    p.add_argument("--html", action="store_true", help="send the body as HTML")
-    p.add_argument("--to", help="override recipient")
-    p.add_argument("--from", dest="sender", help="override sender")
-    p.add_argument("-q", "--quiet", action="store_true", help="suppress the success line")
-    args = p.parse_args(argv)
-
-    body = args.body
-    if body is None and not sys.stdin.isatty():
-        body = sys.stdin.read().strip()
+@app.command()
+def send(
+    body: Annotated[str | None, typer.Argument(help="message body (or pipe via stdin)")] = None,
+    subject: Annotated[str | None, typer.Option("-s", "--subject", help="subject line")] = None,
+    attach: Annotated[
+        list[Path] | None, typer.Option("-a", "--attach", help="attach a file (repeatable)")
+    ] = None,
+    html: Annotated[bool, typer.Option("--html", help="send the body as HTML")] = False,
+    to: Annotated[str | None, typer.Option("--to", help="override recipient")] = None,
+    sender: Annotated[str | None, typer.Option("--from", help="override sender")] = None,
+    quiet: Annotated[bool, typer.Option("-q", "--quiet", help="suppress the success line")] = False,
+) -> None:
+    """Send an email to yourself (the default command)."""
+    text = body
+    if text is None and not sys.stdin.isatty():
+        text = sys.stdin.read().strip()
 
     message_id, recipient = send_email(
-        body=body or "",
-        subject=args.subject,
-        to=args.to,
-        sender=args.sender,
-        html=args.html,
-        attachments=args.attach,
+        body=text or "",
+        subject=subject,
+        to=to,
+        sender=sender,
+        html=html,
+        attachments=attach or [],
     )
-    if not args.quiet:
-        print(f"sent → {recipient} (id {message_id})")
-    return 0
+    if not quiet:
+        typer.echo(f"sent → {recipient} (id {message_id})")
 
 
-def _doctor() -> int:
+@app.command()
+def init(
+    force: Annotated[bool, typer.Option("--force", help="reconfigure even if set up")] = False,
+    domain: Annotated[
+        bool, typer.Option("--domain", help="show domain-verification steps")
+    ] = False,
+) -> None:
+    """Configure: paste a Resend key and get a test email."""
+    from selfmail.init_flow import run_init
+
+    raise typer.Exit(run_init(force=force, domain=domain))
+
+
+@app.command()
+def mcp() -> None:
+    """Run an MCP server (stdio) exposing a send_email tool."""
+    from selfmail.mcp_server import run_mcp
+
+    raise typer.Exit(run_mcp())
+
+
+@app.command()
+def doctor() -> None:
+    """Check configuration without sending anything."""
     cfg = config.resolve()
     has_key = bool(cfg.api_key)
     auth_ok = has_key and get_backend().verify(api_key=cfg.api_key)
-    print("backend:   resend")
-    print(f"from:      {cfg.sender or '(unset)'}")
-    print(f"to:        {cfg.to or '(unset)'}")
-    print(f"api key:   {'present' if has_key else 'missing'}")
-    print(f"auth:      {'ok' if auth_ok else 'failed'}")
-    print(f"config:    {config.config_path()}")
-    usable = bool(auth_ok and cfg.to and cfg.sender)
-    return 0 if usable else 2
+    typer.echo("backend:   resend")
+    typer.echo(f"from:      {cfg.sender or '(unset)'}")
+    typer.echo(f"to:        {cfg.to or '(unset)'}")
+    typer.echo(f"api key:   {'present' if has_key else 'missing'}")
+    typer.echo(f"auth:      {'ok' if auth_ok else 'failed'}")
+    typer.echo(f"config:    {config.config_path()}")
+    raise typer.Exit(0 if (auth_ok and cfg.to and cfg.sender) else 2)
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+
+    if not argv:
+        argv = ["--help"]
+    elif argv[0] in {"--version", "-V"}:
+        typer.echo(f"selfmail {__version__}")
+        return 0
+    elif argv[0] not in _COMMANDS and argv[0] not in {"-h", "--help"}:
+        # `selfmail "hi"` / `selfmail -s x "hi"` default to the send command.
+        argv = ["send", *argv]
+
+    command = get_command(app)
+    try:
+        command(argv)
+    except SelfmailError as exc:
+        typer.echo(f"selfmail: {exc}", err=True)
+        return exc.exit_code
+    except SystemExit as exc:
+        return int(exc.code) if isinstance(exc.code, int) else 0
+    return 0

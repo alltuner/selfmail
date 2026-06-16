@@ -1,6 +1,6 @@
 [project]
 name = "selfmail"
-version = "0.1.0"
+version = "0.1.1"
 description = "Email yourself from any shell or AI agent — one tiny command over Resend."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -8,6 +8,7 @@ license = "MIT"
 authors = [{ name = "alltuner" }]
 keywords = ["email", "cli", "resend", "notify", "agent", "mcp"]
 dependencies = [
+    "typer>=0.12",
     "resend>=2.0,<3",
     "tomli-w>=1.0",
 ]

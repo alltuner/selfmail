@@ -72,3 +72,21 @@ def test_version(capsys):
 def test_default_subject_used(fake_send, configured):
     cli.main(["body-only"])
     assert fake_send["params"]["subject"].startswith("selfmail ")
+
+
+def test_multiple_attachments(fake_send, configured, tmp_path):
+    a = tmp_path / "a.txt"
+    a.write_bytes(b"aaa")
+    b = tmp_path / "b.txt"
+    b.write_bytes(b"bbb")
+    rc = cli.main(["see files", "-a", str(a), "-a", str(b)])
+    assert rc == 0
+    names = [att["filename"] for att in fake_send["params"]["attachments"]]
+    assert names == ["a.txt", "b.txt"]
+
+
+def test_no_args_shows_help(capsys):
+    rc = cli.main([])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "Usage" in out or "Commands" in out
