@@ -9,6 +9,7 @@ import pytest
 _LIVE = os.environ.get("SELFMAIL_LIVE_TEST")
 _KEY = os.environ.get("RESEND_API_KEY")
 _TO = os.environ.get("SELFMAIL_LIVE_TO") or os.environ.get("SELFMAIL_TO")
+_FROM = os.environ.get("SELFMAIL_FROM")
 
 
 @pytest.mark.skipif(
@@ -21,9 +22,11 @@ def test_live_self_send():
     from selfmail.message import Message
 
     assert _KEY is not None and _TO is not None
+    # Use a verified sender if given (SELFMAIL_FROM); else the shared onboarding
+    # sender, which only delivers to the account's own address.
     msg = Message(
         to=_TO,
-        sender=DEFAULT_FROM,
+        sender=_FROM or DEFAULT_FROM,
         subject="selfmail live test",
         body="Real end-to-end send from the selfmail test suite.",
     )
