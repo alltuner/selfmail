@@ -218,6 +218,19 @@ integration, which auto-creates the MX/SPF/DKIM records.
 Because it reads config from the environment, an agent in a headless sandbox just needs
 `RESEND_API_KEY` and `SELFMAIL_TO` set to start emailing you.
 
+### Agent skill
+
+There's a ready-made agent skill so coding agents (Claude Code, etc.) discover and use
+`selfmail` automatically — it bundles the invocation, usage patterns, exit codes, and
+gotchas:
+
+```bash
+npx skills add alltuner/skills --skill selfmail
+```
+
+See [`alltuner/skills`](https://github.com/alltuner/skills) (the skill lives at
+[`skills/selfmail/SKILL.md`](https://github.com/alltuner/skills/blob/main/skills/selfmail/SKILL.md)).
+
 ## Development
 
 ```bash

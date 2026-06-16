@@ -1,6 +1,6 @@
 [project]
 name = "selfmail"
-version = "0.1.1"
+version = "0.1.2"
 description = "Email yourself from any shell or AI agent — one tiny command over Resend."
 readme = "README.md"
 requires-python = ">=3.11"
