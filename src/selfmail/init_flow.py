@@ -45,7 +45,9 @@ def run_init(*, force: bool = False, domain: bool = False) -> int:
     else:
         raise ConfigError("could not verify the API key after several attempts")
 
-    path = config.save(api_key=key, to=to, sender=config.DEFAULT_FROM)
+    sender = _prompt_sender()
+
+    path = config.save(api_key=key, to=to, sender=sender)
     print(f"\nSaved to {path}. Check your inbox — selfmail just emailed you.")
     print("For CI, set RESEND_API_KEY / SELFMAIL_TO / SELFMAIL_FROM instead of the file.")
     if domain:
@@ -61,10 +63,22 @@ def _prompt_recipient(current: str | None) -> str:
     return to
 
 
+def _prompt_sender() -> str:
+    print(
+        "\nWhich address should selfmail send from?\n"
+        f"  - {config.ONBOARDING_SENDER} (Resend's shared test sender) only delivers\n"
+        "    to your own address — fine for emailing just yourself.\n"
+        "  - To email anyone, verify your own domain (`selfmail init --domain`)\n"
+        "    and enter e.g. you@yourdomain.com."
+    )
+    return input(f"Send from [{config.ONBOARDING_SENDER}]: ").strip() or config.ONBOARDING_SENDER
+
+
 def _test_send(backend, key: str, to: str) -> bool:
+    # Always test with the shared sender — it is guaranteed to self-deliver with no DNS.
     msg = Message(
         to=to,
-        sender=config.DEFAULT_FROM,
+        sender=config.ONBOARDING_SENDER,
         subject="selfmail is set up ✓",
         body="If you're reading this, selfmail can email you. That's the whole tool.",
     )

@@ -11,7 +11,7 @@ from typing import cast
 import resend
 import resend.exceptions
 
-from selfmail.config import DEFAULT_FROM
+from selfmail.config import ONBOARDING_SENDER
 from selfmail.errors import ConfigError, SendError
 from selfmail.message import Message
 
@@ -70,7 +70,7 @@ def _describe(exc: resend.exceptions.ResendError, msg: Message) -> str:
     code = getattr(exc, "code", "")
     text = str(exc)
     detail = f"Resend error {code}: {text}" if code else f"Resend error: {text}"
-    if str(code) == "403" and msg.sender == DEFAULT_FROM:
+    if str(code) == "403" and msg.sender == ONBOARDING_SENDER:
         detail += (
             "\nThe shared sender only delivers to your own account address. "
             "Run `selfmail init --domain` to send from your own domain."

@@ -25,6 +25,7 @@ def fake_send(monkeypatch):
 def configured(monkeypatch):
     monkeypatch.setenv("RESEND_API_KEY", "re_x")
     monkeypatch.setenv("SELFMAIL_TO", "me@x.test")
+    monkeypatch.setenv("SELFMAIL_FROM", "me@x.test")
 
 
 def test_send_success(fake_send, configured, capsys):
@@ -51,6 +52,15 @@ def test_missing_key_is_config_error(capsys):
     rc = cli.main(["hi"])
     assert rc == 2
     assert "init" in capsys.readouterr().err
+
+
+def test_missing_sender_is_config_error(monkeypatch, capsys):
+    monkeypatch.setenv("RESEND_API_KEY", "re_x")
+    monkeypatch.setenv("SELFMAIL_TO", "me@x.test")
+    # No SELFMAIL_FROM and no config file → sender must not silently default.
+    rc = cli.main(["hi"])
+    assert rc == 2
+    assert "sender" in capsys.readouterr().err
 
 
 def test_version(capsys):

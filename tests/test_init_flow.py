@@ -10,11 +10,18 @@ import resend.exceptions
 from selfmail import config, init_flow
 
 
-def _answers(monkeypatch, keys, email="me@x.test"):
-    """Feed a queue of pasted keys and a single email answer."""
+def _answers(monkeypatch, keys, email="me@x.test", sender=""):
+    """Feed a queue of pasted keys, an email answer, and a sender answer.
+
+    `sender=""` accepts the default (the onboarding sender) at the sender prompt.
+    """
     queue = list(keys)
     monkeypatch.setattr(init_flow, "getpass", lambda prompt="": queue.pop(0))
-    monkeypatch.setattr("builtins.input", lambda prompt="": email)
+
+    def fake_input(prompt=""):
+        return email if "email" in prompt.lower() else sender
+
+    monkeypatch.setattr("builtins.input", fake_input)
 
 
 def test_init_persists_on_success(monkeypatch, capsys):
@@ -27,6 +34,7 @@ def test_init_persists_on_success(monkeypatch, capsys):
     cfg = config.resolve()
     assert cfg.api_key == "re_good"
     assert cfg.to == "me@x.test"
+    assert cfg.sender == config.ONBOARDING_SENDER  # accepted the default at the prompt
     assert stat.S_IMODE(config.config_path().stat().st_mode) == 0o600
     assert "inbox" in capsys.readouterr().out.lower()
 

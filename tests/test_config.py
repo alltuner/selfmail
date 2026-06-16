@@ -6,11 +6,12 @@ import stat
 from selfmail import config
 
 
-def test_default_from_when_nothing_set():
+def test_nothing_set_has_no_sender_default():
+    # The shared onboarding sender must NOT be a silent default.
     cfg = config.resolve()
     assert cfg.api_key is None
     assert cfg.to is None
-    assert cfg.sender == config.DEFAULT_FROM
+    assert cfg.sender is None
 
 
 def test_env_values(monkeypatch):
@@ -44,7 +45,7 @@ def test_precedence_flag_over_env_over_file(monkeypatch):
 
 
 def test_save_is_chmod_600():
-    path = config.save(api_key="re_secret", to="me@x.test", sender=config.DEFAULT_FROM)
+    path = config.save(api_key="re_secret", to="me@x.test", sender=config.ONBOARDING_SENDER)
     mode = stat.S_IMODE(path.stat().st_mode)
     assert mode == 0o600
 

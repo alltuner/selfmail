@@ -113,7 +113,10 @@ What it does:
 5. **Sends a real test email** from the shared sender to that address (works with no
    domain), which both validates the key and proves delivery. A bad key re-prompts;
    nothing is saved until a send succeeds.
-6. Writes the config file with `0600` permissions.
+6. Asks which address to **send from**. There is no silent default: you either accept
+   the shared `onboarding@resend.dev` (self-only) or enter your own verified-domain
+   sender.
+7. Writes the config file with `0600` permissions.
 
 ### `selfmail doctor` — check configuration
 
@@ -177,7 +180,7 @@ For CI, cron, or cloud boxes, skip the file entirely and set:
 |---|---|
 | `RESEND_API_KEY` | the Resend API key |
 | `SELFMAIL_TO` | the recipient ("me") |
-| `SELFMAIL_FROM` | the sender (default `onboarding@resend.dev`) |
+| `SELFMAIL_FROM` | the sender — **required** (there is no built-in default; `init` sets it) |
 | `SELFMAIL_CONFIG` | full path to an alternate config file |
 
 ```bash
@@ -188,9 +191,10 @@ selfmail "from CI"
 
 ### Sending to addresses other than yourself
 
-The default sender, `onboarding@resend.dev`, only delivers to your own Resend account
-address — which is all "email myself" needs. To send from your own domain (and to
-anyone), verify a domain in Resend and set `from` accordingly. If your DNS is on
+Resend's shared sender, `onboarding@resend.dev`, only delivers to your own Resend
+account address — which is all "email myself" needs, and what `init` offers by default.
+To send from your own domain (and to anyone), verify a domain in Resend and set `from`
+accordingly. If your DNS is on
 Cloudflare, `selfmail init --domain` points you at Resend's one-click Cloudflare
 integration, which auto-creates the MX/SPF/DKIM records.
 

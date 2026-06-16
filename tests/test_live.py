@@ -18,7 +18,7 @@ _FROM = os.environ.get("SELFMAIL_FROM")
 )
 def test_live_self_send():
     from selfmail.backends.resend import ResendBackend
-    from selfmail.config import DEFAULT_FROM
+    from selfmail.config import ONBOARDING_SENDER
     from selfmail.message import Message
 
     assert _KEY is not None and _TO is not None
@@ -26,7 +26,7 @@ def test_live_self_send():
     # sender, which only delivers to the account's own address.
     msg = Message(
         to=_TO,
-        sender=_FROM or DEFAULT_FROM,
+        sender=_FROM or ONBOARDING_SENDER,
         subject="selfmail live test",
         body="Real end-to-end send from the selfmail test suite.",
     )

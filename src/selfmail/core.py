@@ -26,6 +26,8 @@ def send_email(
         raise ConfigError("no Resend API key — run `selfmail init` (or set RESEND_API_KEY)")
     if not cfg.to:
         raise ConfigError("no recipient — run `selfmail init` or pass --to")
+    if not cfg.sender:
+        raise ConfigError("no sender — run `selfmail init`, or set --from / SELFMAIL_FROM")
 
     msg = Message(
         to=cfg.to,

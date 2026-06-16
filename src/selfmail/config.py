@@ -1,4 +1,4 @@
-# ABOUTME: Config resolution (flag > env > TOML file > default) and chmod-600 persistence.
+# ABOUTME: Config resolution (flag > env > TOML file) and chmod-600 persistence.
 # ABOUTME: The single source of truth for the recipient, sender, and Resend API key.
 
 from __future__ import annotations
@@ -10,14 +10,17 @@ from pathlib import Path
 
 import tomli_w
 
-DEFAULT_FROM = "onboarding@resend.dev"
+# Resend's shared test sender. It only delivers to the account's own address, so it is
+# used solely for the one-off `init` test send and as an explicit opt-in for self-only
+# use. It is deliberately NOT a silent default — the sender always comes from config.
+ONBOARDING_SENDER = "onboarding@resend.dev"
 
 
 @dataclass
 class Config:
     api_key: str | None
     to: str | None
-    sender: str
+    sender: str | None
 
 
 def config_path() -> Path:
@@ -50,7 +53,7 @@ def resolve(
 
     api_key = api_key or os.environ.get("RESEND_API_KEY") or resend_section.get("api_key")
     to = to or os.environ.get("SELFMAIL_TO") or data.get("to")
-    sender = sender or os.environ.get("SELFMAIL_FROM") or data.get("from") or DEFAULT_FROM
+    sender = sender or os.environ.get("SELFMAIL_FROM") or data.get("from")
 
     return Config(api_key=api_key, to=to, sender=sender)
 

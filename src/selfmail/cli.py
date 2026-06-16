@@ -101,10 +101,10 @@ def _doctor() -> int:
     has_key = bool(cfg.api_key)
     auth_ok = has_key and get_backend().verify(api_key=cfg.api_key)
     print("backend:   resend")
-    print(f"from:      {cfg.sender}")
+    print(f"from:      {cfg.sender or '(unset)'}")
     print(f"to:        {cfg.to or '(unset)'}")
     print(f"api key:   {'present' if has_key else 'missing'}")
     print(f"auth:      {'ok' if auth_ok else 'failed'}")
     print(f"config:    {config.config_path()}")
-    usable = bool(auth_ok and cfg.to)
+    usable = bool(auth_ok and cfg.to and cfg.sender)
     return 0 if usable else 2

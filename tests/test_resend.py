@@ -8,7 +8,7 @@ import resend
 import resend.exceptions
 
 from selfmail.backends.resend import ResendBackend
-from selfmail.config import DEFAULT_FROM
+from selfmail.config import ONBOARDING_SENDER
 from selfmail.errors import SendError
 from selfmail.message import Message
 
@@ -85,7 +85,7 @@ def test_403_onboarding_hint(monkeypatch):
         )
 
     monkeypatch.setattr(resend.Emails, "send", boom)
-    msg = Message(to="other@x.test", sender=DEFAULT_FROM, subject="s", body="b")
+    msg = Message(to="other@x.test", sender=ONBOARDING_SENDER, subject="s", body="b")
     with pytest.raises(SendError) as exc:
         ResendBackend().send(msg, api_key="re_abc")
     assert "shared sender" in str(exc.value)

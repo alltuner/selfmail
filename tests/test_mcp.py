@@ -25,6 +25,7 @@ def test_send_email_tool_registered():
 def test_send_email_tool_sends(monkeypatch):
     monkeypatch.setenv("RESEND_API_KEY", "re_x")
     monkeypatch.setenv("SELFMAIL_TO", "me@x.test")
+    monkeypatch.setenv("SELFMAIL_FROM", "me@x.test")
     captured = {}
 
     def _send(params, options=None):
