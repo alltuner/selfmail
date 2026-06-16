@@ -48,7 +48,20 @@ def _dispatch(command: str, rest: list[str]) -> int:
 
 
 def _send(argv: list[str]) -> int:
-    p = argparse.ArgumentParser(prog="selfmail", description="Email yourself from any shell.")
+    p = argparse.ArgumentParser(
+        prog="selfmail",
+        description="Email yourself from any shell.",
+        epilog=(
+            "commands:\n"
+            "  selfmail [body]     send an email (this is the default)\n"
+            "  selfmail init       configure: paste a Resend key, get a test email\n"
+            "  selfmail doctor     check configuration without sending\n"
+            "  selfmail mcp        run an MCP server exposing a send_email tool\n"
+            "  selfmail --version  print the version\n\n"
+            "Run `selfmail <command> --help` for a command's options."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     p.add_argument("body", nargs="?", help="message body (or pipe it via stdin)")
     p.add_argument("-s", "--subject", help="subject line (default: a timestamp)")
     p.add_argument(
