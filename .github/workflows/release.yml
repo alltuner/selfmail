@@ -13,7 +13,7 @@ jobs:
       contents: read   # checkout needs this for a private repo (a permissions block defaults the rest to none)
       id-token: write  # OIDC for PyPI Trusted Publishing — no API token needed
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v5
       - run: uv build
       - uses: pypa/gh-action-pypi-publish@release/v1
