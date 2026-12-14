@@ -4,19 +4,21 @@
 from __future__ import annotations
 
 import sys
+from importlib.metadata import version
 from pathlib import Path
 from typing import Annotated
 
 import typer
 from typer.main import get_command
 
-from selfmail import __version__, config
+from selfmail import config
 from selfmail.backends import get_backend
 from selfmail.core import send_email
 from selfmail.errors import SelfmailError
 
 app = typer.Typer(
     add_completion=False,
+    context_settings={"help_option_names": ["-h", "--help"]},
     no_args_is_help=True,
     help='Email yourself from any shell or agent. Shorthand: `selfmail "your message"`.',
 )
@@ -95,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
     if not argv:
         argv = ["--help"]
     elif argv[0] in {"--version", "-V"}:
-        typer.echo(f"selfmail {__version__}")
+        typer.echo(f"selfmail {version('selfmail')}")
         return 0
     elif argv[0] not in _COMMANDS and argv[0] not in {"-h", "--help"}:
         # `selfmail "hi"` / `selfmail -s x "hi"` default to the send command.
