@@ -1,0 +1,5 @@
+# ABOUTME: The selfmail site's only config for the All Tuner docs kit (see CONVENTIONS.md, section 2).
+# ABOUTME: Name and description come from the registry by slug, so they are not repeated here.
+slug: selfmail
+repo: alltuner/selfmail
+umami: a043e2e2-4bb8-58f9-b4b5-f5f6e86a76d3
