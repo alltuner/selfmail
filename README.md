@@ -1,4 +1,9 @@
-# selfmail
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://brand.alltuner.com/logos/selfmail/carved/horizontal-on-dark.svg">
+    <img src="https://brand.alltuner.com/logos/selfmail/carved/horizontal.svg" alt="selfmail">
+  </picture>
+</p>
 
 **Email yourself from any shell or AI agent — one tiny command, over [Resend](https://resend.com).**
 
