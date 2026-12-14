@@ -14,7 +14,7 @@ sidebar:
 | `selfmail mcp` | Run the MCP server. |
 | `selfmail --version` | Print the version. |
 
-Run `selfmail <command> --help` for the options of a command. When the first argument is not a command name, selfmail runs `send`. `selfmail` with no arguments prints the help.
+Run `selfmail <command> --help` (or `-h`) for the options of a command. When the first argument is not a command name, selfmail runs `send`. `selfmail` with no arguments prints the help.
 
 ## send
 

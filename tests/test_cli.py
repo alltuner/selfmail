@@ -2,11 +2,12 @@
 # ABOUTME: Mocks the resend SDK boundary; exercises real arg parsing and exit codes.
 
 import io
+from importlib.metadata import version
 
 import pytest
 import resend
 
-from selfmail import __version__, cli
+from selfmail import cli
 
 
 @pytest.fixture
@@ -66,7 +67,14 @@ def test_missing_sender_is_config_error(monkeypatch, capsys):
 def test_version(capsys):
     rc = cli.main(["--version"])
     assert rc == 0
-    assert __version__ in capsys.readouterr().out
+    assert capsys.readouterr().out.strip() == f"selfmail {version('selfmail')}"
+
+
+@pytest.mark.parametrize("argv", [["-h"], ["send", "-h"], ["doctor", "-h"]])
+def test_short_help_flag(argv, capsys):
+    rc = cli.main(argv)
+    assert rc == 0
+    assert "Usage:" in capsys.readouterr().out
 
 
 def test_default_subject_used(fake_send, configured):
