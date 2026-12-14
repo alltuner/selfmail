@@ -1,0 +1,64 @@
+---
+title: Getting started
+description: Install selfmail, connect it to Resend, and send your first email.
+sidebar:
+  order: 1
+---
+
+## Install
+
+<Install installers={[
+  { label: "uv", command: "uv tool install selfmail" },
+  { label: "From source", command: "git clone https://github.com/alltuner/selfmail.git && cd selfmail && uv sync" },
+]} />
+
+You need Python 3.11 or newer. To run selfmail once without installing it, use `uvx selfmail "hello"`. You can also install it with pipx:
+
+```sh
+pipx install selfmail
+```
+
+For the MCP server, install the `mcp` extra. See [Use selfmail with coding agents](/docs/guides/mcp-server/).
+
+## Connect it to Resend
+
+selfmail sends through [Resend](https://resend.com). You need a free Resend account. Run the setup command once:
+
+```sh
+selfmail init
+```
+
+<Steps>
+
+1. selfmail prints the address `https://resend.com/api-keys?new=true` and opens it in your browser when it runs in a terminal. Create an API key with Sending access.
+
+2. Enter the email address where selfmail sends. Use the address of your Resend account.
+
+3. Paste the API key. The terminal does not show it. selfmail sends a real test email to prove that the key works. After a wrong key, it asks again, up to three times.
+
+4. Choose the sender address. Press Enter to use `onboarding@resend.dev`, Resend's shared sender. It needs no DNS setup and delivers only to your own account address.
+
+5. selfmail writes the configuration file and tells you where it is. Check your inbox for the test email.
+
+</Steps>
+
+## Send your first email
+
+```sh
+selfmail "the build is green"
+```
+
+On success, selfmail prints the recipient and the message ID.
+
+```console
+$ selfmail -s "build finished" "all green on main"
+sent → you@example.com (id 49a3999c-0ce1-4ea6-ab68-afcd6dc2e794)
+```
+
+To check your setup without sending an email, run `selfmail doctor`.
+
+## Next steps
+
+- [Send email from the shell](/docs/guides/send-from-the-shell/): subjects, pipes, attachments, HTML and other recipients.
+- [Use selfmail with coding agents](/docs/guides/mcp-server/): give an agent the `send_email` tool.
+- [Configure the key, recipient and sender](/docs/guides/configuration/): set up CI, or send from your own domain.

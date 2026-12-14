@@ -1,0 +1,79 @@
+---
+title: Use selfmail with coding agents
+description: Give an AI agent a send_email tool through the MCP server, or let it run the command.
+sidebar:
+  order: 2
+---
+
+An agent can email you in two ways. It can run `selfmail` in a shell, or it can call the `send_email` tool of the selfmail MCP server. Both use the same configuration.
+
+## Run the MCP server
+
+`selfmail mcp` runs a [Model Context Protocol](https://modelcontextprotocol.io) server over stdio. It needs the `mcp` extra:
+
+```sh
+uvx --from 'selfmail[mcp]' selfmail mcp
+```
+
+Without the extra, the command prints an install hint and exits with code 2. To install the extra with the tool, run `uv tool install 'selfmail[mcp]'`.
+
+## Add it to your agent
+
+Run `selfmail init` first, or pass the settings as environment variables. An agent in a sandbox, where no configuration file exists, needs `RESEND_API_KEY`, `SELFMAIL_TO` and `SELFMAIL_FROM`.
+
+<Tabs syncKey="agent">
+<TabItem label="Claude Code">
+
+```sh
+claude mcp add selfmail -- \
+  uvx --from 'selfmail[mcp]' selfmail mcp
+```
+
+For a sandbox, pass the settings with `-e`:
+
+```sh
+claude mcp add selfmail \
+  -e RESEND_API_KEY=re_xxx \
+  -e SELFMAIL_TO=you@example.com \
+  -e SELFMAIL_FROM=onboarding@resend.dev \
+  -- uvx --from 'selfmail[mcp]' selfmail mcp
+```
+
+</TabItem>
+<TabItem label="JSON config">
+
+Most other agents read a JSON file with an `mcpServers` object.
+
+```json
+{
+  "mcpServers": {
+    "selfmail": {
+      "command": "uvx",
+      "args": ["--from", "selfmail[mcp]", "selfmail", "mcp"]
+    }
+  }
+}
+```
+
+To set the configuration in the file, add an `env` object next to `args`, with the three variables.
+
+</TabItem>
+</Tabs>
+
+The server offers one tool, `send_email`. See [MCP tool](/docs/reference/mcp-tool/) for its arguments.
+
+## Or let the agent run the command
+
+An agent that can run a shell does not need the server. Tell it when to email you in its instructions:
+
+> When a long task finishes, or when you need my input, email me with `selfmail -s "<short subject>" "<what happened and what you need>"`.
+
+The MCP tool cannot attach files. An agent that has to attach a file runs the command with `-a`.
+
+## Install the agent skill
+
+A ready-made skill teaches coding agents to use selfmail: the command, the usage patterns, the exit codes and the traps. It lives in [`alltuner/skills`](https://github.com/alltuner/skills).
+
+```sh
+npx skills add alltuner/skills --skill selfmail
+```
