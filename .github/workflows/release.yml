@@ -1,5 +1,5 @@
-# ABOUTME: Release — release-please opens release PRs; merging one tags, builds and publishes to PyPI.
-# ABOUTME: Publishing runs in this workflow because a tag made with GITHUB_TOKEN triggers no tag workflow.
+# ABOUTME: Release: release-please opens release PRs; merging one tags, builds and publishes to PyPI.
+# ABOUTME: release-please runs with the release app token, read from the main-only release environment.
 name: Release
 
 on:
@@ -22,6 +22,7 @@ concurrency:
 jobs:
   release-please:
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: read # checkout
     outputs:
