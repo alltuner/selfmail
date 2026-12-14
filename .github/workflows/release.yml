@@ -1,19 +1,86 @@
-# ABOUTME: Release — build and publish to PyPI via Trusted Publishing on a version tag.
-name: release
+# ABOUTME: Release — release-please opens release PRs; merging one tags, builds and publishes to PyPI.
+# ABOUTME: Publishing runs in this workflow because a tag made with GITHUB_TOKEN triggers no tag workflow.
+name: Release
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      force-publish:
+        description: "Force publish even if no release created"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
-  publish:
+  release-please:
     runs-on: ubuntu-latest
-    environment: pypi
     permissions:
-      contents: read   # checkout needs this for a private repo (a permissions block defaults the rest to none)
-      id-token: write  # OIDC for PyPI Trusted Publishing — no API token needed
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      version: ${{ steps.release.outputs.version }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
-      - run: uv build
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Run release-please
+        id: release
+        uses: googleapis/release-please-action@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          config-file: .release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  build:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true' || (github.event.inputs.force-publish == 'true' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # checkout needs this for a private repo (a permissions block defaults the rest to none)
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Build package
+        run: uv build
+
+      - name: Verify package
+        run: uv publish --dry-run
+
+      - name: Upload dist artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  publish-pypi:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # OIDC for PyPI Trusted Publishing, no API token needed
+    environment:
+      name: pypi
+      url: https://pypi.org/project/selfmail/
+    steps:
+      - name: Download dist artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
