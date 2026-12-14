@@ -1,3 +1,5 @@
+# ABOUTME: PR title check — requires a conventional-commit title so release-please can build the changelog.
+# ABOUTME: Runs on every pull request event that changes the title or the commits.
 name: PR Title Check
 
 on:

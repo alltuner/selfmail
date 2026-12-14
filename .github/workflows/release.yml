@@ -44,7 +44,7 @@ jobs:
 
   build:
     needs: release-please
-    if: needs.release-please.outputs.release_created == 'true' || github.event.inputs.force-publish == 'true'
+    if: needs.release-please.outputs.release_created == 'true' || (github.event.inputs.force-publish == 'true' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     permissions:
       contents: read # checkout needs this for a private repo (a permissions block defaults the rest to none)
