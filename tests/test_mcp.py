@@ -1,6 +1,8 @@
 # ABOUTME: Tests for the MCP server — the missing-extra guard and tool registration.
 # ABOUTME: Uses the mcp dev dependency for the happy path; mocks the resend boundary.
 
+import json
+
 import anyio
 import pytest
 import resend
@@ -12,7 +14,7 @@ def test_run_mcp_without_extra(monkeypatch, capsys):
     def no_mcp():
         raise ModuleNotFoundError("No module named 'mcp'", name="mcp")
 
-    monkeypatch.setattr(mcp_server, "_load_fastmcp", no_mcp)
+    monkeypatch.setattr(mcp_server, "_load_mcp_server", no_mcp)
     assert mcp_server.run_mcp() == 2
     assert "selfmail[mcp]" in capsys.readouterr().err
 
@@ -21,7 +23,7 @@ def test_run_mcp_shows_other_import_errors(monkeypatch):
     def incompatible_mcp():
         raise ModuleNotFoundError("No module named 'mcp.server.fastmcp'", name="mcp.server.fastmcp")
 
-    monkeypatch.setattr(mcp_server, "_load_fastmcp", incompatible_mcp)
+    monkeypatch.setattr(mcp_server, "_load_mcp_server", incompatible_mcp)
     with pytest.raises(ModuleNotFoundError, match="mcp.server.fastmcp"):
         mcp_server.run_mcp()
 
@@ -47,4 +49,21 @@ def test_send_email_tool_sends(monkeypatch):
     server = mcp_server.build_server()
     result = anyio.run(server.call_tool, "send_email", {"subject": "s", "body": "b"})
     assert captured["params"]["subject"] == "s"
-    assert "em_mcp" in repr(result)
+    assert not result.is_error
+    payloads = [json.loads(block.text) for block in result.content]
+    assert payloads == [{"id": "em_mcp", "to": "me@x.test"}]
+
+
+def test_send_email_tool_schema():
+    server = mcp_server.build_server()
+    (tool,) = anyio.run(server.list_tools)
+    assert tool.name == "send_email"
+    assert tool.description == "Send an email to yourself (the configured recipient, or `to`)."
+    properties = tool.input_schema["properties"]
+    assert properties["subject"]["type"] == "string"
+    assert properties["body"]["type"] == "string"
+    assert properties["to"]["anyOf"] == [{"type": "string"}, {"type": "null"}]
+    assert properties["to"]["default"] is None
+    assert properties["html"]["type"] == "boolean"
+    assert properties["html"]["default"] is False
+    assert tool.input_schema["required"] == ["subject", "body"]

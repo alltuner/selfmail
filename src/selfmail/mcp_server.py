@@ -8,16 +8,16 @@ import sys
 from selfmail import core
 
 
-def _load_fastmcp():
-    from mcp.server.fastmcp import FastMCP
+def _load_mcp_server():
+    from mcp.server.mcpserver import MCPServer
 
-    return FastMCP
+    return MCPServer
 
 
 def build_server():
-    """Construct the FastMCP server with the send_email tool registered."""
-    fast_mcp = _load_fastmcp()
-    server = fast_mcp("selfmail")
+    """Construct the MCP server with the send_email tool registered."""
+    mcp_server_class = _load_mcp_server()
+    server = mcp_server_class("selfmail")
 
     @server.tool()
     def send_email(
