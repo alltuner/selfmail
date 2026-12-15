@@ -22,3 +22,8 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run ty check
       - run: uv run pytest
+      # uvx ignores uv.lock, so this gets the dependencies a new install gets.
+      - name: Start the MCP server from the built wheel
+        run: |
+          uv build --wheel --out-dir dist
+          python3 scripts/check_mcp_server.py uvx --from "$(ls "$PWD"/dist/*.whl)[mcp]" selfmail mcp
