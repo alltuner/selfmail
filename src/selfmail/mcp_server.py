@@ -36,7 +36,9 @@ def build_server():
 def run_mcp() -> int:
     try:
         server = build_server()
-    except ImportError:
+    except ModuleNotFoundError as error:
+        if error.name != "mcp":
+            raise
         print("MCP support needs the extra: install `selfmail[mcp]`.", file=sys.stderr)
         return 2
     server.run()
