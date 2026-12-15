@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.5](https://github.com/alltuner/selfmail/compare/v0.1.4...v0.1.5) (2026-12-15)
+
+
+### Features
+
+* move the MCP server to the mcp 2 SDK ([#22](https://github.com/alltuner/selfmail/issues/22)) ([2816e40](https://github.com/alltuner/selfmail/commit/2816e405087327e0236672555d7d9564850641b2))
+
+
+### Documentation Updates
+
+* use docs kit 0.6.0, with the version line and a readable changelog ([#24](https://github.com/alltuner/selfmail/issues/24)) ([6bb69f4](https://github.com/alltuner/selfmail/commit/6bb69f4d8a56fe6761763b986f139c0a60eccaa8))
+
 ## [0.1.4](https://github.com/alltuner/selfmail/compare/v0.1.3...v0.1.4) (2026-12-15)
 
 
