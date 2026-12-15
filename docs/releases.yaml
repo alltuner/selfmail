@@ -1,5 +1,8 @@
 # ABOUTME: Short texts that open a version on the changelog page, written by hand for the releases that need one.
 # ABOUTME: The key is the version without "v". The build fails if the changelog has no such version.
 
+"0.1.5": |
+  The MCP server now runs on version 2 of the MCP Python SDK, and it reports selfmail's own version to the client. The `send_email` tool works as before.
+
 "0.1.4": |
   `selfmail mcp` starts again on new installs. If it told you to install the `mcp` extra although you had it, update and try again.
