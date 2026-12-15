@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.1.4](https://github.com/alltuner/selfmail/compare/v0.1.3...v0.1.4) (2026-12-15)
+
+
+### Bug Fixes
+
+* keep the mcp dependency below 2, so the MCP server starts ([#20](https://github.com/alltuner/selfmail/issues/20)) ([0aad1ad](https://github.com/alltuner/selfmail/commit/0aad1ad9e31e4a49ee1663bf0f4f36a336b980eb))
+* report the installed version and accept -h ([#13](https://github.com/alltuner/selfmail/issues/13)) ([f6f5368](https://github.com/alltuner/selfmail/commit/f6f536840a8de7021eb006480cab6941232a8257))
+
+
+### Documentation Updates
+
+* build the selfmail site on the docs kit ([#12](https://github.com/alltuner/selfmail/issues/12)) ([7cce58d](https://github.com/alltuner/selfmail/commit/7cce58dddad5ac13a08568e5852ec477c8cd1e6b))
+* use docs kit 0.5.2 ([#14](https://github.com/alltuner/selfmail/issues/14)) ([b8c4db3](https://github.com/alltuner/selfmail/commit/b8c4db3984cd200638a4597340f2551767264cad))
+* use docs kit 0.5.3 ([#15](https://github.com/alltuner/selfmail/issues/15)) ([8d9da97](https://github.com/alltuner/selfmail/commit/8d9da97f185a710677011411fc5ad5cd482eab84))
+* use docs kit 0.5.4 ([#16](https://github.com/alltuner/selfmail/issues/16)) ([30820fc](https://github.com/alltuner/selfmail/commit/30820fceba5a9dd506ff8c08cd883379a6f1034e))
+* use docs kit 0.5.5 ([#17](https://github.com/alltuner/selfmail/issues/17)) ([829822c](https://github.com/alltuner/selfmail/commit/829822c82f6e7095f3ccf498fbc42c5a2940edb2))
+* use docs kit 0.5.6 ([#18](https://github.com/alltuner/selfmail/issues/18)) ([af5e37a](https://github.com/alltuner/selfmail/commit/af5e37ac96732b8fce4ccfbf4725adb4224fe7e3))
+* use docs kit 0.5.7, with security headers ([#19](https://github.com/alltuner/selfmail/issues/19)) ([d5093f4](https://github.com/alltuner/selfmail/commit/d5093f4cc4fe1469f1cc48a0e8f8d9188fee2578))
+
+
+### CI/CD Changes
+
+* read the release app key from the release environment ([#10](https://github.com/alltuner/selfmail/issues/10)) ([748a0b9](https://github.com/alltuner/selfmail/commit/748a0b93dc71c7ab2b21de324aba3d6079e6cc85))
+
 ## [0.1.3](https://github.com/alltuner/selfmail/compare/v0.1.2...v0.1.3) (2026-12-14)
 
 
