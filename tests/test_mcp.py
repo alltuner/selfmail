@@ -2,6 +2,7 @@
 # ABOUTME: Uses the mcp dev dependency for the happy path; mocks the resend boundary.
 
 import json
+from importlib.metadata import version
 
 import anyio
 import pytest
@@ -26,6 +27,10 @@ def test_run_mcp_shows_other_import_errors(monkeypatch):
     monkeypatch.setattr(mcp_server, "_load_mcp_server", incompatible_mcp)
     with pytest.raises(ModuleNotFoundError, match="mcp.server.fastmcp"):
         mcp_server.run_mcp()
+
+
+def test_server_reports_the_selfmail_version():
+    assert mcp_server.build_server().version == version("selfmail")
 
 
 def test_send_email_tool_registered():

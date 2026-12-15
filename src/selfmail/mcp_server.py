@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import sys
+from importlib.metadata import version
 
 from selfmail import core
 
@@ -17,7 +18,7 @@ def _load_mcp_server():
 def build_server():
     """Construct the MCP server with the send_email tool registered."""
     mcp_server_class = _load_mcp_server()
-    server = mcp_server_class("selfmail")
+    server = mcp_server_class("selfmail", version=version("selfmail"))
 
     @server.tool()
     def send_email(
