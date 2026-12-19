@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.6](https://github.com/alltuner/selfmail/compare/v0.1.5...v0.1.6) (2026-12-19)
+
+
+### Miscellaneous Chores
+
+* **deps:** update actions/create-github-app-token action to v3.5.0 ([#28](https://github.com/alltuner/selfmail/issues/28)) ([598cb7e](https://github.com/alltuner/selfmail/commit/598cb7ed122f7f4f2d1956c6476ee739f1a941da))
+
+
+### Documentation Updates
+
+* keep the README logo readable on white pages in dark mode ([#27](https://github.com/alltuner/selfmail/issues/27)) ([84e95fc](https://github.com/alltuner/selfmail/commit/84e95fc95efe86a56e35feafffb899bb442cb897))
+* open selfmail 0.1.5 on the changelog page with a short text ([#25](https://github.com/alltuner/selfmail/issues/25)) ([5df2a88](https://github.com/alltuner/selfmail/commit/5df2a88ecefafc70cb1afc59b293d8c4e1d9d906))
+
 ## [0.1.5](https://github.com/alltuner/selfmail/compare/v0.1.4...v0.1.5) (2026-12-15)
 
 
