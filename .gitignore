@@ -12,3 +12,5 @@ build/
 site/
 
 .wrangler/
+/node_modules/
+/.cloudflare/
