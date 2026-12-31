@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.1.6](https://github.com/alltuner/selfmail/compare/v0.1.5...v0.1.6) (2026-12-29)
+
+
+### Miscellaneous Chores
+
+* **deps:** update actions/create-github-app-token action to v3.5.0 ([#28](https://github.com/alltuner/selfmail/issues/28)) ([598cb7e](https://github.com/alltuner/selfmail/commit/598cb7ed122f7f4f2d1956c6476ee739f1a941da))
+* **deps:** update dependency anyio to v4.14.2 [security] ([#30](https://github.com/alltuner/selfmail/issues/30)) ([4a65089](https://github.com/alltuner/selfmail/commit/4a650891300d2c00c79bb53b8a31e9f187fb6f90))
+* **deps:** update dependency certifi to v2026.10.18 [security] ([#31](https://github.com/alltuner/selfmail/issues/31)) ([6a8e550](https://github.com/alltuner/selfmail/commit/6a8e5501e35cb4bb5b65fa39c335e8b2cebf7db3))
+* **deps:** update dependency cryptography to v50 [security] ([#34](https://github.com/alltuner/selfmail/issues/34)) ([82a1ea7](https://github.com/alltuner/selfmail/commit/82a1ea73355ae2427610fc68354828d0eb01cb4b))
+* **deps:** update dependency pyjwt to v2.15.0 [security] ([#32](https://github.com/alltuner/selfmail/issues/32)) ([f1a8bbf](https://github.com/alltuner/selfmail/commit/f1a8bbf31a9f75495008d20950473af2b74628f9))
+* **deps:** update dependency urllib3 to v2.8.0 [security] ([#33](https://github.com/alltuner/selfmail/issues/33)) ([d1beb92](https://github.com/alltuner/selfmail/commit/d1beb92f2ad998f1256a496f9a4d6ae890de0053))
+
+
+### Documentation Updates
+
+* keep the README logo readable on white pages in dark mode ([#27](https://github.com/alltuner/selfmail/issues/27)) ([84e95fc](https://github.com/alltuner/selfmail/commit/84e95fc95efe86a56e35feafffb899bb442cb897))
+* open selfmail 0.1.5 on the changelog page with a short text ([#25](https://github.com/alltuner/selfmail/issues/25)) ([5df2a88](https://github.com/alltuner/selfmail/commit/5df2a88ecefafc70cb1afc59b293d8c4e1d9d906))
+
 ## [0.1.5](https://github.com/alltuner/selfmail/compare/v0.1.4...v0.1.5) (2026-12-15)
 
 
