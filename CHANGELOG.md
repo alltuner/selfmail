@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.7](https://github.com/alltuner/selfmail/compare/v0.1.6...v0.1.7) (2027-01-02)
+
+
+### Miscellaneous Chores
+
+* name All Tuner Labs, S.L. as the copyright holder ([#35](https://github.com/alltuner/selfmail/issues/35)) ([91c1b92](https://github.com/alltuner/selfmail/commit/91c1b9299706f3c6db353582a1075ba36eda2393))
+
 ## [0.1.6](https://github.com/alltuner/selfmail/compare/v0.1.5...v0.1.6) (2026-12-29)
 
 
